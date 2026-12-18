@@ -75,7 +75,7 @@ check. Re-enable with `loginctl enable-linger vgerman` (no sudo needed).
    Do **not** try to fix this by enlarging the tmpfs. A tmpfs is RAM, not
    disk: `size=4G` on a 3.3 GB box does not add capacity, it just turns a clean
    "No space left on device" into swap thrash and OOM kills. Putting `/tmp` on
-   the disk (77 GB free) is the sound long-term fix, but it is *not* done here —
+   the disk (48 GB free) is the sound long-term fix, but it is *not* done here —
    hence the env var instead.
 
 2. **`make` is not installed**, so the `Makefile` targets (`make bbgo`,
