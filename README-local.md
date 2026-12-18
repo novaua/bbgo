@@ -2,7 +2,7 @@
 
 This file is **specific to this host**, not upstream documentation. It records how
 BBGO is installed here, how to rebuild it after an update, and the handful of
-traps this machine has (a tiny `/tmp`, no `make`, no `sudo`, 2 GB of RAM).
+traps this machine has (a tiny `/tmp`, no `make`, no `sudo`, 3.3 GB of RAM).
 
 Upstream docs: `README.md`, `CLAUDE.md`, `doc/`.
 
@@ -62,7 +62,7 @@ check. Re-enable with `loginctl enable-linger vgerman` (no sudo needed).
 
 ### The three environment quirks this machine forces
 
-1. **`/tmp` is an 853 MB tmpfs** (half of RAM). Go puts its build work directory
+1. **`/tmp` is a 1.7 GB tmpfs** (half of RAM). Go puts its build work directory
    there by default, and a BBGO build needs several GB — you get
    `No space left on device` or a misleading `BFD assertion fail` from `as`.
    **Always** point Go's temp dir at the real disk:
@@ -73,7 +73,7 @@ check. Re-enable with `loginctl enable-linger vgerman` (no sudo needed).
    ```
 
    Do **not** try to fix this by enlarging the tmpfs. A tmpfs is RAM, not
-   disk: `size=2G` on a 1.7 GB box does not add capacity, it just turns a clean
+   disk: `size=4G` on a 3.3 GB box does not add capacity, it just turns a clean
    "No space left on device" into swap thrash and OOM kills. Putting `/tmp` on
    the disk (77 GB free) is the sound long-term fix, but it is *not* done here —
    hence the env var instead.
@@ -86,7 +86,7 @@ check. Re-enable with `loginctl enable-linger vgerman` (no sudo needed).
    (the default here) silently downloads the newer toolchain on first build and
    caches it. That is expected — the first build after a Go bump needs network.
 
-Also useful: keep parallelism at 2 so the build cannot blow past 2 GB of RAM
+Also useful: keep parallelism at 2 so the build cannot blow past 3.3 GB of RAM
 (`GOMAXPROCS=2 GOFLAGS=-p=2`).
 
 ### Source `~/.bbgo_profile` instead of typing all that
@@ -148,7 +148,7 @@ source ~/.bbgo_profile
 
 cd ~/projects/bbgo
 
-# stop first: the full build peaks around 1.4 GB on a 2 GB box
+# stop first: the full build peaks around 1.4 GB on a 3.3 GB box
 systemctl --user stop bbgo
 
 cd apps/frontend
@@ -337,7 +337,7 @@ back up `bbgo.yaml` and `.env.local` (they are small and not in git).
 
 ---
 
-## 7. Living with 2 GB of RAM
+## 7. Living with 3.3 GB of RAM
 
 The unit caps the bot so a runaway strategy cannot take the machine down:
 
@@ -366,7 +366,7 @@ will push the machine into swap and can starve the bot. Stop it first (§3B).
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `No space left on device` or `as: BFD assertion fail` during build | Go wrote its work dir to the 853 MB `/tmp` tmpfs | `export GOTMPDIR=$HOME/go/tmp TMPDIR=$HOME/go/tmp` (§3) |
+| `No space left on device` or `as: BFD assertion fail` during build | Go wrote its work dir to the 1.7 GB `/tmp` tmpfs | `export GOTMPDIR=$HOME/go/tmp TMPDIR=$HOME/go/tmp` (§3) |
 | `make: command not found` | `make` is not installed | Use the raw `go build` / `go run ./utils/embed` commands (§3) |
 | `go.mod requires go >= 1.27.3` | host Go is 1.26.8 | Nothing — `GOTOOLCHAIN=auto` fetches it. Needs network. |
 | `undefined: FS` when building with `-tags web` | `pkg/server/assets.go` missing (gitignored) | Regenerate via §3B |
